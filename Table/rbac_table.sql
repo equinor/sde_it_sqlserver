@@ -10,12 +10,14 @@
 * Copyright       : Equinor ASA
 *****************************************************************
 * Log
-* Date   Description					                           Done by
+* Date   Description                                        Done by
 * 180226 Prefixed tablenames wiht 'rbac_'                   JOTHOR 
-* 270226 Added is_spatial to rbac_legal_permission          JOTHOR     
+* 270226 Added is_spatial to rbac_legal_permission          JOTHOR
 * 030226 Corrected spatial datatype names in                JOTHOR
 *  insert statements rbac_legal_permission        
 * 060526 Added initial_permission                           JOTHOR
+* 061126 Added table rbac_transfer_permission.              JOTHOR
+*  See below for usage.
 *****************************************************************/
 /*
 drop table  object_list;
@@ -249,11 +251,48 @@ create table sde_it.rbac_actor_role
     (rbac_actor_st_id     integer  not null
     ,rbac_role_st_id     integer  not null
     ,st_id           integer identity(1,1)  not null  -- not a primary key
+    ,st_created_by   nvarchar (75) default 'NA'
     ,st_created_date datetime2 default convert(datetime, '1970-01-01', 102)  not null
-    ,st_created_by   nvarchar (75) default convert(datetime, '1970-01-01', 102)  not null
-    ,st_updated_by   nvarchar (75) default 'NA'
-    ,st_updated_date datetime2 default convert(datetime, '1970-01-01', 102) 
+    ,st_updated_by   nvarchar (75) default 
+    ,st_updated_date datetime2
     ) ;
+    
+=================================
+/********************************************
+* Use this table to load data from e.g. spreadsheet
+* and then finally to sde_it.rbac_permission
+* Spreadsheetshould have the following columns:
+* Comment	Author	Database	Role	Schema	object	xselect	xupdate	xinsert	xdelete	xexecute	xcreate	xdrop	xenable	xdisable
+* Generate insert statement - aligned with columns mentioned above.
+* =IF(ISBLANK(E2),"",CONCAT("('",B2,"',","'",C2,"',","'",D2,"',","'",E2,"',","'",F2,"',","'",G2,"',","'",H2,"',","'",I2,"',","'",J2,"',","'",K2,"',","'",L2,"',","'",M2,"',","'",N2,"',","'",O2,"');"))
+********************************************/
+--drop table if exists sde_it.rbac_transfer_permission;
+create table sde_it.rbac_transfer_permission
+   (author nvarchar(150)
+   ,xrole nvarchar(150)  not null
+   ,xdatabase nvarchar(150) not null
+   ,xschema   nvarchar(150)  not null
+   ,xobject  nvarchar(150)  not null
+   ,xselect  char(1) default 'N' check(xselect  in ('Y','N'))
+   ,xupdate  char(1) default 'N' check(xupdate  in ('Y','N'))
+   ,xinsert  char(1) default 'N' check(xinsert  in ('Y','N'))
+   ,xdelete  char(1) default 'N' check(xdelete  in ('Y','N'))
+   ,xexecute char(1) default 'N' check(xexecute in ('Y','N'))
+   ,xcreate  char(1) default 'N' check(xcreate  in ('Y','N'))
+   ,xdrop    char(1) default 'N' check(xdrop    in ('Y','N'))
+   ,xenable  char(1) default 'N' check(xenable  in ('Y','N'))
+   ,xdisable char(1) default 'N' check(xdisable in ('Y','N'))
+   ,st_processed char(1) default 'N' not null check(st_processed in ('Y','N'))
+   ,st_id           integer identity(1,1)  not null  -- not a primary key
+   ,st_created_by   nvarchar (75) default 'NA'
+   ,st_created_date datetime2 default convert(datetime, '1970-01-01', 102)  not null
+   ,st_updated_by   nvarchar (75)
+   ,st_updated_date datetime2
+   );
+
+create unique index rbac_transfer_permission_xdatabase_idx on sde_it.rbac_transfer_permission (xdatabase, xrole, xschema, xobject);
+
+=================================
 
 ALTER TABLE sde_it.rbac_actor_role 
     ADD CONSTRAINT rbac_actor_has_role_PK PRIMARY KEY (rbac_actor_st_id,rbac_role_st_id ) ;

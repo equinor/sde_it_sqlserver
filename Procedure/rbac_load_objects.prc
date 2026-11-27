@@ -167,17 +167,6 @@ begin
       set @lSchema_name   = trim(@lSchema_name) COLLATION_DB_DEFAULT;
       set @lTarget_type   = trim(upper(coalesce(@lTarget_type,@lAll_Targets))) COLLATION_DB_DEFAULT;
 
-DEBUG_START
-      if (@lTarget_type = @lAll_Targets)
-      begin
-         DEBUG(N'Targeting: all object types.');
-      end
-      else
-      begin
-         DEBUG(N'Targeting: '+@lTarget_type + '.');
-      end;
-DEBUG_END
-
    -- Recommended
    set nocount on;
    -------------------------------------------------------------
@@ -204,11 +193,14 @@ DEBUG_END
       USERERROR(12,'schema name '+@lSchema_name);
    end;  
 DEBUG_START 
-   DEBUG(N' @lDB_st_id is  '+ cast(@lDB_st_id as nvarchar(10)));
+   DEBUG('----------------------------------');
+   DEBUG('@lDatabase_name '+ @lDatabase_name+'.');   
    DEBUG('@lSchema_name '+ @lSchema_name+'.');   
+   DEBUG(N'Targeting: '+@lTarget_type + '.');
+   DEBUG(N' @lDB_st_id is  '+ cast(@lDB_st_id as nvarchar(10)));
    DEBUG(N' @lSchema_st_id is  '+ cast(@lSchema_st_id as nvarchar(10)));
-   
    DEBUG('@lTarget_type ' +  coalesce(@lTarget_type,@lAll_Targets) +'.');
+   DEBUG('----------------------------------');
 DEBUG_END
    -------------------------------------------------------------
    -- Preload Feature Classes
@@ -265,8 +257,8 @@ DEBUG_END;
             select @lDB_st_id,@lSchema_st_id,object_name,xtype,TRUE_CHAR
                from xdata xd
                where ((@lTarget_type = @lAll_Targets and xd.xtype COLLATION_DB_DEFAULT in (VALID_OBJECT) )
-                     or STR_EQUAL_COLLATION_DB_DEFAULT(xd.xtype,@lTarget_type)
-                     );              ;
+                      or STR_EQUAL_COLLATION_DB_DEFAULT(xd.xtype,@lTarget_type)
+                     );
          DEBUG('Inserted new additions : '+cast(GET_ROWCOUNT as nvarchar(10))+'.');
          set @lCount = @lCount + GET_ROWCOUNT;
 DEBUG_START
@@ -284,7 +276,9 @@ DEBUG_START
    end;
 DEBUG_END  ;
 
- 
+          ---------------------------------------------------
+         -- Reactivating object
+         ---------------------------------------------------
          DEBUG('Updating reactivation bulk wise.');
          with GET_SCHEMA
             ,xdata as (EQ_INACTIVE_SET
@@ -305,6 +299,10 @@ DEBUG_END  ;
                ,xcomment = 'Reactivated';
          DEBUG('Updated reactivated objects : '+cast(GET_ROWCOUNT as nvarchar(10))+'.');
          set @lCount = @lCount + GET_ROWCOUNT;               
+
+          ---------------------------------------------------
+         -- Updating exiting bulk wise
+         ---------------------------------------------------
             
          DEBUG('Updating exiting bulk wise.');
          with GET_SCHEMA

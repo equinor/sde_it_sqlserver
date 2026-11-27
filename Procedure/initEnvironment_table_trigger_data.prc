@@ -56,6 +56,7 @@
 *  has only after triggers.
 * 090326 Batch_status: changed colum version to xversion    JOTHOR
 * 100426 Batch_status: start/end_date now datetime2         JOTHOR
+* 171126 Added "xsequence" to cleanuptableinfo              JOTHOR
 ******************************************************************/
 
 /* --Populate 
@@ -241,6 +242,7 @@ create table FRAMEWORK_SCHEMA.cleanuptableinfo (
    ,days integer  not null
    ,synccolumn nvarchar(150)  not null
    ,isactive char(1) default 'N'   not null
+   ,xsequence integer default 1 not null
    ,additional_condition nvarchar(400) 
    ,st_id            int identity not null
    ,st_created_by    nvarchar(100) not null  default N'NA' 
@@ -253,7 +255,14 @@ create table FRAMEWORK_SCHEMA.cleanuptableinfo (
    ,constraint con_nr_days  check (days >= 0)
 );
 go
-    
+
+TABLE_COMMENT(FRAMEWORK_SCHEMA,cleanuptableinfo,The sequecence of tables to be processed in important. This is governed by the "xsequecence" column.
+This due to interrelational dependencies between objects.);
+go
+
+TABLE_COLUMN_COMMENT(FRAMEWORK_SCHEMA,cleanuptableinfo,xsequecence,Governs the order of processing in this schema.);
+go
+   
 TABLE_COLUMN_COMMENT(FRAMEWORK_SCHEMA,cleanuptableinfo,tabname,The table to be processed (in this schema).);
 go
 TABLE_COLUMN_COMMENT(FRAMEWORK_SCHEMA,cleanuptableinfo,columnappname,The column name within the table ("tabname") on which "appname" resides.);

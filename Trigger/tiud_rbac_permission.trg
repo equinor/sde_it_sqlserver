@@ -4,7 +4,7 @@ CREATE_TRIGGER(SCHEMA.tiud_rbac_permission)
 as
 /*****************************************************************
 *  Package Info
-*   Author          : $Author:  $
+*   Author          : $Author: JOTHOR $
 *   Original Date   : $Date: 2026-02-02 $
 *   Last Modified   : $Modtime: $
 *   Archive Name    : $Archive: $
@@ -57,7 +57,7 @@ begin
                ,ob.st_id as object_id 
                ,p.st_id
              from inserted p  -- permission
-            inner join rbac_object ob
+            inner join SCHEMA.rbac_object ob
                on p.rbac_object_st_id = ob.st_id;
                
       if (IS_TRG_INSERTING or IS_TRG_UPDATING) 

@@ -1,4 +1,5 @@
-CREATE_PROCEDURE(SCHEMA.cleanUpLogTable) (@lDryrun char(1) = FALSE_CHAR)
+CREATE_PROCEDURE(SCHEMA.p_cleanupTableInfo) (@lDesiredSchema nvarchar(150), @lDryrun char(1) = FALSE_CHAR)
+
 /*****************************************************************
 * Package Info
 * Author          : $Author: JOTHOR $
@@ -11,9 +12,14 @@ CREATE_PROCEDURE(SCHEMA.cleanUpLogTable) (@lDryrun char(1) = FALSE_CHAR)
 * Copyright info  : Copyright (c), Statoil ASA,Norway. $Date: 2016/08/16 13:20:13 $
 *****************************************************************
 * Description
+* The sequence of processing is heavily dependent on "xsequence" to ensure
+* correct order of deletion. Lowest numbers first, higher numbers sequentially thereafter
+*
+* Lock contention?: https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/resolve-blocking-problems-caused-lock-escalation
+*
 * TO-DO: filter syncolumn on valid datetime value. Use reg_exp to filter.
 *
-* Relates to registered tables in cleanUpTableInfo. 
+* Relates to registered tables in cleanuptableinfo. 
 * Date conversion:
 *  https://learn.microsoft.com/en-us/sql/t-sql/functions/cast-and-convert-transact-sql?view=sql-server-ver17
 
@@ -24,8 +30,10 @@ CREATE_PROCEDURE(SCHEMA.cleanUpLogTable) (@lDryrun char(1) = FALSE_CHAR)
 * Log
 * Date  Description                                         Done by
 * 250919 Up'ed process_information_history to 366 days      JOTHOR
-* 100622 Relates to registered tables in cleanUpTableInfo.  JOTHOR
+* 100622 Relates to registered tables in cleanuptableinfo.  JOTHOR
 * 200126 Started job upgrading to sqlserver                 JOTHOR
+* 161126 Targeting schema.                                  JOTHOR
+*  Introduced order by on "xsequence asc".
 *****************************************************************/
 as
 begin
@@ -43,14 +51,15 @@ begin
 * @lMessage message text
 * @lErrCount the number of errors encountered
 *****************************************************/  
-   DECLARE_CURSOR(cur_data)
-       for select appname,xschema,tabname,days
+   DECLARE_CURSOR(cur_data)  for 
+      select appname,xschema,tabname,days
          ,synccolumn,isactive
          ,additional_condition
          ,st_id
-      from SCHEMA.cleanUpTableInfo
-      where isactive = TRUE_CHAR
-      order by appname,tabname;
+      from SCHEMA.cleanuptableinfo
+      where xschema = @lDesiredSchema
+      and isactive = TRUE_CHAR
+      order by xschema,xsequence asc;
    
    declare @LogTable table(
        lLevel integer
@@ -89,11 +98,20 @@ begin
   * consume_exception_handler set the status flag,
   * should an error have occurred.
   ********************************************/
+   if (@lDesiredSchema is null)
+   begin
+      USERERROR(11,'schema');
+   end;
+   if not exists (select 1 from sys.schemas where name = @lDesiredSchema)
+   begin 
+      USERERROR(12,'schema='+@lDesiredSchema);
+   end;
+   
 DEBUG_START;
-  if (@lDryrun = TRUE_CHAR)
-  begin
-    DEBUG('Dry run engaged.');
-  end;
+   if (@lDryrun = TRUE_CHAR)
+   begin
+     DEBUG('Dry run engaged.');
+   end;
 DEBUG_END;  
   
    set @lTabCount = 0;
@@ -121,7 +139,7 @@ DEBUG_END;
       BEGIN_EXCEPTION
          BEGIN_TRANSACTION
             DEBUG('Table >'+@lTabname+'< does not exist. Setting to inactive.');
-            update cleanUpTableInfo
+            update cleanuptableinfo
                set isactive=FALSE_CHAR
                    ,message='Table >'+@lTabname+'< does not exist. Setting to inactive.'
                where st_id = @lSt_id;
@@ -222,13 +240,14 @@ DEBUG_END;
    
    DEBUG('Transaction count: '+cast(@@trancount as nvarchar(10))+'.');
    set @lEndDate = getutcdate()
+   SET_TEMP_STR('Cleaned out active '+@lSchema+'.[tables] mentioned in SCHEMA.cleanuptableinfo.');
    exec FRAMEWORK_SCHEMA.SF_UpdateBatchStatus
        'XFUNC_NAME'
       ,@lStartDate
       ,@lEndDate
       ,@lErrCount
       ,@lTabCount
-      ,'Cleaned out active tables mentioned in SCHEMA.CleanUpTableInfo.'
+      ,GET_TEMP_STR
       ,TRUE_NR
       ,default;
 END_PROCEDURE;
