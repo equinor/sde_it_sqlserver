@@ -27,8 +27,8 @@ select ac.name as actor_name
       ,ac.st_id as actor_st_id
       ,r.st_id as role_st_id
       ,r.parent_st_id as role_parent_st_id
-   from sde_it.rbac_actor ac
-   left join sde_it.rbac_actor_role acr
+   from SCHEMA.rbac_actor ac
+   left join SCHEMA.rbac_actor_role acr
       on ac.st_id = acr.rbac_actor_st_id
-   left join sde_it.rbac_role r
+   left join SCHEMA.rbac_role r
       on acr.rbac_role_st_id = r.st_id
