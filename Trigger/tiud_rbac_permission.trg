@@ -1,6 +1,6 @@
 CREATE_TRIGGER(SCHEMA.tiud_rbac_permission)
   on SCHEMA.rbac_permission
-  after insert, update,delete
+  after insert,update,delete
 as
 /*****************************************************************
 *  Package Info
@@ -129,8 +129,9 @@ begin
       end;
       else if (IS_TRG_DELETING) 
       begin
-         DEBUG('Illegal to delete. Please update the "is_active flag" instead.');
-         USERERROR(20,'Illegal to delete. Please update the "is_active flag" instead.');
+         SET_TEMP_STR('Illegal to delete SCHEMA.rbac_permission. Please update the "is_active flag" instead.');
+         DEBUG(GET_TEMP_STR);
+         USERERROR(20,GET_TEMP_STR);
       end;
 
       CLOSE_DEALLOCATE_CURSOR(cur_data);

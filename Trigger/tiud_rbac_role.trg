@@ -1,6 +1,6 @@
 CREATE_TRIGGER(SCHEMA.tiud_rbac_role)
   on SCHEMA.rbac_role
-  after insert, update, delete
+  after insert,update,delete
 as
 /*****************************************************************
 * Audit trigger
@@ -16,8 +16,21 @@ as
 *   Copyright       : $Equinor ASA: $
 *****************************************************************
 * Description
-* Template created by: JOTHOR
-*
+* 
+* Deleting can not be done. A "delete" is actually an update of
+* the flag "is_active" to false.
+* Suggest possibility of a role overriding the illegal delete action.
+* The role is an extremely powerful role and should only be used
+* under caution and supervission.
+      -----------------------------------------
+      -- This is what should be done, cant be done.
+      -- Deletion results in updating rbac_object.
+      -- Reactivation does not affect rbac_object.
+      -----------------------------------------
+         update SCHEMA.rbac_role
+            set is_active = FALSE_CHAR
+               ,change_date = sysutcdatetime()
+            where st_id in (select st_id from deleted);      
 *****************************************************************
 * Log
 * Date   Description                                     Done by
@@ -68,10 +81,9 @@ begin
       end
       else if (IS_TRG_DELETING) 
       begin
-         update SCHEMA.rbac_role
-            set is_active = FALSE_CHAR
-               ,change_date = sysutcdatetime()
-            where st_id in (select st_id from deleted);      
+         SET_TEMP_STR('Illegal to delete SCHEMA.rbac_role. Please update the "is_active flag" instead.');
+         DEBUG(GET_TEMP_STR);
+         USERERROR(20,GET_TEMP_STR);
       end;
 
    EXCEPTION
