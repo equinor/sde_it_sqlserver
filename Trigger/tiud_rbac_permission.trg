@@ -19,10 +19,23 @@ as
 * NOTE: cursor "cur_data" should check object parent id fetching 
 *  schema type and then check valid object types in 
 *  rbac_legal_permission belonging to the parent "schema".
+*
+* Deleting can not be done. A "delete" is actually an update of
+* the flag "is_active" to false.
+* Suggest possibility of a role overriding the illegal delete action.
+* The role is an extremely powerful role and should only be used
+* under caution and supervission.
+      -- This is what should be done, cant be done.
+      -- Bit stupid as the row is actually deleted.
+      -- Could move the data to history.
+      update SCHEMA.rbac_permission
+      set change_date = sysutcdatetime()
+         ,is_active = FALSE_CHAR
+      where st_id in (select st_id from deleted);
 *****************************************************************
 * Log
-* Date   Description					 Done by
-*
+* Date   Description                                     Done by
+* 031226 Altered delete handling. Now illegal.           JOTHOR
 *****************************************************************/
 begin
    if (rowcount_big() = 0)
@@ -113,18 +126,11 @@ begin
             
             fetch next from cur_data into @lDatatype,@lObjectId,@lPermissionId;
          end;   -- end while
-         
-         if (IS_TRG_DELETING) 
-         begin
-            -- Bit stupid as the row is actually deleted.
-            -- Could move the data to history.
-            update SCHEMA.rbac_permission
-               set change_date = sysutcdatetime()
-                  ,is_active = FALSE_CHAR
-               where st_id in (select st_id from deleted);
-         end;
-         
-
+      end;
+      else if (IS_TRG_DELETING) 
+      begin
+         DEBUG('Illegal to delete. Please update the "is_active flag" instead.');
+         USERERROR(20,'Illegal to delete. Please update the "is_active flag" instead.');
       end;
 
       CLOSE_DEALLOCATE_CURSOR(cur_data);
