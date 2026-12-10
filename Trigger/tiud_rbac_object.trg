@@ -40,7 +40,7 @@ CREATE_TRIGGER(SCHEMA.tiud_rbac_object)
 *****************************************************************
 * Log
 * Date   Description                                     Done by
-* 120226 Include delete processing                       JOTHOR 
+* 120226 Include delete processing                       JOTHOR
 *****************************************************************/
 begin
    if (rowcount_big() = 0)
@@ -66,8 +66,8 @@ begin
             where st_id in (select st_id from inserted);
             
          -----------------------------------------
-         -- Deactivation results in updating xpermission.
-         -- Reactivation does not affect xpermission.
+         -- Deactivation results in updating rbac_permission.
+         -- Reactivation does not affect rbac_permission.
          -----------------------------------------
          merge into  SDE_IT.rbac_permission p
             using (select ins.st_id
@@ -79,8 +79,7 @@ begin
                )   xd
             on (p.rbac_object_st_id = xd.st_id)
             when matched then update 
-               set is_active = FALSE_CHAR
-                  ,change_date = sysutcdatetime();         
+               set is_active = FALSE_CHAR;
       end
       else if (IS_TRG_DELETING) 
       begin

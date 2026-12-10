@@ -36,6 +36,7 @@ as
 * Log
 * Date   Description                                     Done by
 * 031226 Altered delete handling. Now illegal.           JOTHOR
+* 101226 Set change_date for insert/update operations    JOTHOR
 *****************************************************************/
 begin
    if (rowcount_big() = 0)
@@ -72,7 +73,7 @@ begin
              from inserted p  -- permission
             inner join SCHEMA.rbac_object ob
                on p.rbac_object_st_id = ob.st_id;
-               
+
       if (IS_TRG_INSERTING or IS_TRG_UPDATING) 
       begin
          open cur_data;
@@ -89,8 +90,8 @@ begin
             DEBUG('PermissionId id: '+cast(@lPermissionId as nvarchar(10)) );
 
             ---------------------------------------------------------------------------
-            -- Only need to check if the permission value if the corresponding legal
-            -- permission if false.
+            -- Only need to check the permission value if the corresponding legal
+            -- permission is false.
             -- The value in legal permission "is_active" doesn't matter.
             ---------------------------------------------------------------------------
             select @lRes = sum(
@@ -123,9 +124,15 @@ begin
             begin
                USERERROR(20,'Illegal permission (st_id='+cast(@lPermissionId as nvarchar(10))+') for data type ('+cast(@lRes as nvarchar(10))+').Use bit to identify incorrect value(s).');
             end;
-            
+
             fetch next from cur_data into @lDatatype,@lObjectId,@lPermissionId;
          end;   -- end while
+
+         ----------------------------------------------------------------------
+         -- Ensure change_date is correct. This is important.
+         ----------------------------------------------------------------------
+         update SCHEMA.rbac_permission set change_date = sysutcdatetime() 
+            where st_id in (select st_id from inserted);
       end;
       else if (IS_TRG_DELETING) 
       begin

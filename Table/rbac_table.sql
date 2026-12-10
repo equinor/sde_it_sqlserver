@@ -18,6 +18,7 @@
 * 060526 Added initial_permission                           JOTHOR
 * 061126 Added table rbac_transfer_permission.              JOTHOR
 *  See below for usage.
+* 1012206 change_date is now "not null"                     JOTHOR
 *****************************************************************/
 /*
 drop table  object_list;
@@ -199,7 +200,7 @@ create table sde_it.rbac_permission
      ,is_active char(1) default 'N'  not null 
      ,rbac_role_st_id      INTEGER  not null 
      ,rbac_object_st_id   INTEGER  not null 
-     ,change_date     datetime2 default convert(datetime, '1970-01-01', 102) 
+     ,change_date     datetime2 default convert(datetime, '1970-01-01', 102) not null
      ,deploy_date     datetime2 default null
      ,xselect         char(1) default 'N' 
      ,xupdate         char(1) default 'N' 
