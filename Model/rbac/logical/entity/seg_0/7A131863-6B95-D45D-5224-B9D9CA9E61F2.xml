@@ -199,6 +199,21 @@
 <defaultValue>&apos;N&apos;</defaultValue>
 <ownDataTypeParameters>,,</ownDataTypeParameters>
 </Attribute>
+<Attribute name="deploy_as" id="14BE2684-A80B-D19F-18BF-E531950EE08C">
+<createdBy>JOTHOR</createdBy>
+<createdTime>2026-12-16 08:52:03 UTC</createdTime>
+<commentInRDBMS><![CDATA[Sometimes a different owner/user must be used deploy.
+This occurs for ESRI spatial objects, as ESRI requires the conneted username is the same as the schema name.]]></commentInRDBMS>
+<ownerDesignName>rbac</ownerDesignName>
+<engineerTo>
+<item key="AB1836A8-867F-3E41-6FD1-7602303C7A35" value="true"/>
+</engineerTo>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>9DE59B8D-973E-CEB6-C00E-99D8D705817B</domain>
+<defaultValue>dbo</defaultValue>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
 </attributes>
 <identifiers itemClass="oracle.dbtools.crest.model.design.logical.CandidateKey">
 <identifier id="D03DB04D-80B1-09F7-96E2-964651ACBA32" name="rbac_permission_unq">
