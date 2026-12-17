@@ -275,6 +275,20 @@
 <isRelationshipColumn>true</isRelationshipColumn>
 <dependOnForeignKeyID>6B05FF1C-E5BF-D3E2-F159-0B3CA5B6E5AC</dependOnForeignKeyID>
 </Column>
+<Column name="deploy_as" id="59D62D40-3F9D-2B31-84F0-9BBF75991196">
+<createdBy>JOTHOR</createdBy>
+<createdTime>2026-12-17 14:34:00 UTC</createdTime>
+<commentInRDBMS><![CDATA[Sometimes a different owner/user must be used deploy.
+This occurs for ESRI spatial objects, as ESRI requires the conneted username is the same as the schema name.]]></commentInRDBMS>
+<generatorID>14BE2684-A80B-D19F-18BF-E531950EE08C</generatorID>
+<ownerDesignName>rbac</ownerDesignName>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>9DE59B8D-973E-CEB6-C00E-99D8D705817B</domain>
+<defaultValue>dbo</defaultValue>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
 </columns>
 <indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
 <ind_PK_UK id="CC7282E0-9E51-861C-FF29-869E65BC925D" name="rbac_permission_PK">

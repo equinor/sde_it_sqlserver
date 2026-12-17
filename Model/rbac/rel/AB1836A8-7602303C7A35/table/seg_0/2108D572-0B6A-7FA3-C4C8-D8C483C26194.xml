@@ -234,6 +234,20 @@
 <previousColumn>false</previousColumn>
 <autoIncrementCycle>false</autoIncrementCycle>
 </Column>
+<Column name="rbac_legal_permission_data_type" id="2E8817C6-E5BB-2398-2D56-5580D057F1AD">
+<createdBy>JOTHOR</createdBy>
+<createdTime>2026-12-17 14:34:00 UTC</createdTime>
+<ownerDesignName>rbac</ownerDesignName>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>9DE59B8D-973E-CEB6-C00E-99D8D705817B</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="61298015-ED0E-1288-420A-13714F40A00A" referredColumn="B38CDB2A-9924-C9D5-2FF9-194E9748095C"/>
+</associations>
+</Column>
 </columns>
 <indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
 <ind_PK_UK id="905E39DC-1E23-CB35-FCC3-F0CDF359EE6B" name="rbac_legal_permission_PK">
@@ -266,6 +280,9 @@
 <ownerDesignName>rbac</ownerDesignName>
 <indexState>Foreign Key</indexState>
 <isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="2E8817C6-E5BB-2398-2D56-5580D057F1AD"/>
+</indexColumnUsage>
 </ind_PK_UK>
 </indexes>
 </Table>

@@ -34,7 +34,7 @@
 </OView>
 <OView class="oracle.dbtools.crest.swingui.logical.TVEntity" oid="7A131863-6B95-D45D-5224-B9D9CA9E61F2" otype="Entity" vid="A7E06CE4-A849-6C75-0755-800C6BCF2EAA">
 <hideElementsInCurrentOnly>false</hideElementsInCurrentOnly>
-<bounds x="706" y="309" width="120" height="152"/>
+<bounds x="706" y="309" width="120" height="194"/>
 </OView>
 <OView class="oracle.dbtools.crest.swingui.logical.TVEntity" oid="8626F735-2B62-6E7A-B1C0-400E15673EAF" otype="Entity" vid="32F14196-FB14-F567-A42D-4C04BF591E86">
 <hideElementsInCurrentOnly>false</hideElementsInCurrentOnly>
